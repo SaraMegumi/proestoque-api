@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Categoria {
+  id       String    @id @default(cuid())
+  nome     String    @unique
+  produtos Produto[]
+  criadoEm DateTime  @default(now())
+}
+
+model Produto {
+  id               String         @id @default(cuid())
+  nome             String
+  descricao        String?
+  quantidade       Int            @default(0)
+  quantidadeMinima Int            @default(0)
+  preco            Float
+  unidade          String         @default("un")
+  categoriaId      String
+  categoria        Categoria      @relation(fields: [categoriaId], references: [id])
+  movimentacoes    Movimentacao[]
+  criadoEm         DateTime       @default(now())
+  atualizadoEm     DateTime       @updatedAt
+}
+
+model Usuario {
+  id       String   @id @default(cuid())
+  nome     String
+  email    String   @unique
+  senha    String
+  criadoEm DateTime @default(now())
+}
+
+model Movimentacao {
+  id         String   @id @default(cuid())
+  produtoId  String
+  produto    Produto  @relation(fields: [produtoId], references: [id])
+  tipo       String // "entrada" | "saida"
+  quantidade Int
+  observacao String?
+  criadoEm   DateTime @default(now())
+}
